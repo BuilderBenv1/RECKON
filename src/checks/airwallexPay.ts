@@ -64,7 +64,8 @@ export async function airwallexPayCheck(awx: AirwallexRest, baseUrl: string, rec
   const found = await awx.findTransferByRequestId(requestId);
   log('Look the payment up by request id (GET /transfers?request_id=)', found?.id === transferId, { found: found?.id ?? null, status: found?.status ?? null });
 
-  for (const next of ['SENT', 'PAID'] as const) {
+  // Airwallex Pay usually settles within a second; only simulate if it hasn't.
+  for (const next of found?.status === 'PAID' ? [] : (['SENT', 'PAID'] as const)) {
     try {
       await awx.transitionTransfer(transferId, next);
       log(`Sandbox simulator moves it to ${next}`, true, {});

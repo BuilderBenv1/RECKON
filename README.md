@@ -76,7 +76,18 @@ Built on 2 December 2026 on its own branch, [`airwallex-pay`](https://github.com
 
 When a supplier also banks with Airwallex, Reckon pays them account to account by Airwallex Pay instead of by their bank. There is no SWIFT fee and it arrives at any hour. The planner picks the rail in code: a supplier marked as on Airwallex in the finance sheet (an optional "Airwallex Pay" column) goes by Airwallex Pay, everyone else by their bank, and the policy can turn it off. The saved fee comes straight off the plan, so Reckon buys less EUR for the same bills.
 
-Payments by Airwallex Pay go through the same duplicate lock as every other payment. A failed one is replaced only after Airwallex confirms it failed, and the replacement goes the same way. 13 tests cover it, against the fake Airwallex and the exact request body. It has not yet been run against the live sandbox.
+Payments by Airwallex Pay go through the same duplicate lock as every other payment. A failed one is replaced only after Airwallex confirms it failed, and the replacement goes the same way. 13 tests cover it, against the fake Airwallex and the exact request body.
+
+**Live sandbox run, 2 December 2026, 21:35 UTC.** Reckon's REST client sent USD 1.00 by Airwallex Pay from Reckon's sandbox account to a second sandbox account ([full record](docs/evidence/airwallex-pay-2026-12-02.json)):
+
+| Step | What Airwallex returned |
+| --- | --- |
+| Send USD 1.00 by Airwallex Pay | Transfer `P261202-KBOFZ7T` / `9e8b2083-2fee-40e7-9467-8a96178aefe6`, request id `a0841615-d6d5-4f02-a12c-5918b1b2a0c2` |
+| Send it again with the same request id | Refused: `duplicate_request_id`, pointing at the same transfer |
+| Look it up by request id | Found the same transfer, PAID |
+| The transfer as Airwallex holds it | PAID about two seconds after it was created, fee USD 0, USD 1.00 received, recipient type `DIGITAL_WALLET`, provider `AIRWALLEX` |
+
+An earlier attempt paid the sending account itself, which Airwallex refuses (code 103), so no transfer was made.
 
 ## Videos and the hosted app
 
