@@ -1,4 +1,4 @@
-import type { Balances, Currency, Payable, Policy, Rates } from '../domain/types.js';
+import type { Balances, Currency, Payable, Policy, Rail, Rates } from '../domain/types.js';
 
 export const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -7,8 +7,16 @@ export const toUSD = (amount: number, currency: Currency, rates: Rates) => round
 export const cashUSD = (balances: Balances, rates: Rates) =>
   round2((Object.keys(balances) as Currency[]).reduce((s, c) => s + balances[c] * rates[c], 0));
 
-/** SWIFT payouts cost a flat EUR fee from the same wallet; LOCAL payouts are free. */
-export const payoutFeeEUR = (p: Pick<Payable, 'method'>, policy: Policy) => (p.method === 'SWIFT' ? policy.swiftFeeEUR : 0);
+/**
+ * The rail a payment goes by. A supplier on Airwallex is paid account to account by Airwallex Pay
+ * (no fee, any hour) unless the policy turns that off; everyone else by their bank rail.
+ */
+export const payoutRail = (p: Pick<Payable, 'method' | 'airwallexPay'>, policy: Policy): Rail =>
+  p.airwallexPay && policy.useAirwallexPay !== false ? 'AIRWALLEX_PAY' : p.method;
+
+/** SWIFT payouts cost a flat EUR fee from the same wallet; LOCAL and Airwallex Pay payouts are free. */
+export const payoutFeeEUR = (p: Pick<Payable, 'method' | 'airwallexPay'>, policy: Policy) =>
+  payoutRail(p, policy) === 'SWIFT' ? policy.swiftFeeEUR : 0;
 
 /** Full USD cost of settling a payable now, including any SWIFT fee. */
 export const obligationUSD = (p: Payable, rates: Rates, policy: Policy) =>

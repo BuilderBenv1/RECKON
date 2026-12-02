@@ -1,5 +1,5 @@
-import type { Currency, Payable, Policy, Receivable } from '../domain/types.js';
-import { cashUSD, fmt, obligationUSD, payoutFeeEUR, round2, toUSD } from './money.js';
+import type { Currency, Payable, Policy, Rail, Receivable } from '../domain/types.js';
+import { cashUSD, fmt, obligationUSD, payoutFeeEUR, payoutRail, round2, toUSD } from './money.js';
 import { resolveBook, type CashState } from './state.js';
 
 export type DecisionKind = 'pay' | 'hold' | 'defer' | 'ask_split' | 'early_pay_link' | 'convert' | 'escalate_gap';
@@ -20,6 +20,8 @@ export interface Decision {
   /** Name of the policy rule that produced it. */
   rule: string;
   reason: string;
+  /** Pay decisions only, and only when it isn't the supplier's bank rail: AIRWALLEX_PAY. */
+  rail?: Rail;
 }
 
 export interface RankedPayable {
@@ -163,6 +165,7 @@ export function plan(state: CashState, policy: Policy): Plan {
     const p = byId.get(r.payableId)!;
     if (deferred.has(p.id)) continue;
     const usd = obligationUSD(p, rates, policy);
+    const rail = payoutRail(p, policy);
     const base = {
       id: `pay:${p.id}`,
       kind: 'pay' as const,
@@ -172,6 +175,7 @@ export function plan(state: CashState, policy: Policy): Plan {
       amountUSD: usd,
       execution: usd > policy.autonomousPaymentLimitUSD ? ('approval' as const) : ('auto' as const),
       rule: 'fund_by_unlock_value',
+      ...(rail === 'AIRWALLEX_PAY' ? { rail } : {}),
     };
     const rank = ranking.indexOf(r) + 1;
     const why = r.unlockUSD > 0
@@ -190,7 +194,7 @@ export function plan(state: CashState, policy: Policy): Plan {
     if (!blocked && usd <= spendable) {
       spendable = round2(spendable - usd);
       payNow.push(p);
-      decisions.push({ ...base, status: 'now', dependsOn: [], reason: `Pay ${fmt(p.amount, p.currency)} to ${p.supplier}: ${why}.` });
+      decisions.push({ ...base, status: 'now', dependsOn: [], reason: `Pay ${fmt(p.amount, p.currency)} to ${p.supplier}${rail === 'AIRWALLEX_PAY' ? ' by Airwallex Pay, account to account with no fee' : ''}: ${why}.` });
     } else {
       blocked = true;
       decisions.push({
@@ -227,7 +231,7 @@ export function plan(state: CashState, policy: Policy): Plan {
       rule: 'convert_minimum',
       reason:
         `Buy ${fmt(shortfall, cur)} (about ${fmt(usd, 'USD')}), only what today's ${cur} payments need` +
-        (cur === 'EUR' && payNow.some((p) => p.currency === 'EUR' && p.method === 'SWIFT') ? ', SWIFT fees included' : '') +
+        (cur === 'EUR' && payNow.some((p) => p.currency === 'EUR' && payoutRail(p, policy) === 'SWIFT') ? ', SWIFT fees included' : '') +
         `. Autonomous limit is ${fmt(limit, 'USD')} at ${confidence} forecast confidence` +
         (usd > limit ? ', so it needs approval.' : '.'),
     });

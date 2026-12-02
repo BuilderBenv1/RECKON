@@ -70,6 +70,14 @@ Airwallex's agent tools let an agent operate an account. This adds the other hal
 
 Two moments from one ChatGPT conversation: the plan after a customer pays late, then a request to pay, which it refuses.
 
+## Since the deadline: Airwallex Pay
+
+Built on 2 December 2026 on its own branch, [`airwallex-pay`](https://github.com/BuilderBenv1/reckon/tree/airwallex-pay). Not part of the submitted code.
+
+When a supplier also banks with Airwallex, Reckon pays them account to account by Airwallex Pay instead of by their bank. There is no SWIFT fee and it arrives at any hour. The planner picks the rail in code: a supplier marked as on Airwallex in the finance sheet (an optional "Airwallex Pay" column) goes by Airwallex Pay, everyone else by their bank, and the policy can turn it off. The saved fee comes straight off the plan, so Reckon buys less EUR for the same bills.
+
+Payments by Airwallex Pay go through the same duplicate lock as every other payment. A failed one is replaced only after Airwallex confirms it failed, and the replacement goes the same way. 13 tests cover it, against the fake Airwallex and the exact request body. It has not yet been run against the live sandbox.
+
 ## Videos and the hosted app
 
 - **Demo Day video (3:01):** https://youtu.be/H_T5RQR98PU. Shown at Airwallex's Demo Day on 19 November 2026: one business, one week, with me on camera.

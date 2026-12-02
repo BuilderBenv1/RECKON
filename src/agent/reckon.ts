@@ -7,7 +7,7 @@ import { diffPlans, type DecisionChange } from '../policy/diff.js';
 import { replay, type ReplayResult } from '../policy/replay.js';
 import { resolveBook, type CashState } from '../policy/state.js';
 import { canonical } from '../policy/replay.js';
-import { fmt } from '../policy/money.js';
+import { fmt, payoutRail } from '../policy/money.js';
 import type { EmailReader } from './reader.js';
 import { earlyPayOffer, mdBrief, splitAsk } from './messages.js';
 
@@ -228,15 +228,19 @@ export class Reckon {
   async pay(p: Payable, replaces?: string): Promise<TransferView> {
     const payee = payees[p.supplier];
     if (!payee) throw new Error(`No bank details for ${p.supplier}`);
+    const rail = payoutRail(p, this.policy);
+    if (rail === 'AIRWALLEX_PAY' && !payee.airwallex) throw new Error(`No Airwallex account on file for ${p.supplier}`);
     // Attempt n of this payable always gets the same request id; a replacement is attempt n + 1.
     const requestId = this.newId(`pay|${p.id}|${this.ledger.attemptsFor(p.id).length}`);
     this.ledger.beginPayment(p.id, requestId, this.clock(), replaces);
-    const beneficiaryId = await this.awx.ensureBeneficiary(payee);
+    // Airwallex Pay names the supplier's account in the transfer itself; bank rails use a saved beneficiary.
+    const wallet = rail === 'AIRWALLEX_PAY' ? { accountNumber: payee.airwallex!.account_number, accountName: payee.airwallex!.account_name } : undefined;
+    const beneficiaryId = wallet ? `airwallex:${wallet.accountNumber}` : await this.awx.ensureBeneficiary(payee);
     const reference = p.id;
-    this.ledger.updateAttempt(requestId, { details: { supplier: p.supplier, beneficiaryId, amount: p.amount, currency: p.currency, method: p.method, reference } });
+    this.ledger.updateAttempt(requestId, { details: { supplier: p.supplier, beneficiaryId, amount: p.amount, currency: p.currency, method: rail, reference } });
     let t: TransferView;
     try {
-      t = await this.awx.createTransfer({ requestId, beneficiaryId, amount: p.amount, currency: p.currency, method: p.method, reference, reason: payee.reason });
+      t = await this.awx.createTransfer({ requestId, beneficiaryId, amount: p.amount, currency: p.currency, method: rail, reference, reason: payee.reason, ...(wallet ? { wallet } : {}) });
     } catch (err) {
       // Ambiguous failure: look the request up before anything else, so a retry can't pay twice.
       const found = await this.awx.findTransferByRequestId(requestId);
@@ -303,7 +307,9 @@ export class Reckon {
     const d = last.details;
     const replacementPayable: Payable = {
       id: payableId, job: null, supplier: d.supplier, description: `Replacement for ${t.id}`, amount: d.amount, currency: d.currency,
-      dueDay: 0, method: d.method, newPayee: false, acceptsSplit: false, deferPenaltyUSD: 0,
+      dueDay: 0, method: d.method === 'AIRWALLEX_PAY' ? 'LOCAL' : d.method, newPayee: false, acceptsSplit: false, deferPenaltyUSD: 0,
+      // A replacement goes by the same rail as the payment it replaces.
+      ...(d.method === 'AIRWALLEX_PAY' ? { airwallexPay: true } : {}),
     };
     try {
       const replacement = await this.pay(replacementPayable, last.requestId);

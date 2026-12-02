@@ -1,4 +1,4 @@
-import type { Balances, Currency, TransferMethod } from '../domain/types.js';
+import type { Balances, Currency, Rail } from '../domain/types.js';
 import type { PayeeDetails } from '../domain/payees.js';
 
 // Everything Reckon needs from Airwallex, behind one interface. The planner never sees this;
@@ -52,9 +52,11 @@ export interface AirwallexPort {
     beneficiaryId: string;
     amount: number;
     currency: Currency;
-    method: TransferMethod;
+    /** AIRWALLEX_PAY needs `wallet` and no saved beneficiary. */
+    method: Rail;
     reference: string;
     reason: string;
+    wallet?: { accountNumber: string; accountName: string };
   }): Promise<TransferView>;
   getTransfer(id: string): Promise<TransferView>;
   /** Find a transfer by our request id, used before any retry so a retry can never pay twice. */

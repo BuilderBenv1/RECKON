@@ -13,7 +13,7 @@ export const DECISIONS = 'Reckon decisions';
 const projectCols = ['Job', 'Name', 'Customer', 'Quoted budget (USD)', 'Committed cost (USD)'] as const;
 const creditorCols = [
   'ID', 'Job', 'Supplier', 'Description', 'Amount', 'Currency', 'Due (days)', 'Method',
-  'New payee', 'Accepts split', 'Defer cost per week (USD)', 'Unlocks', 'Notes',
+  'New payee', 'Accepts split', 'Defer cost per week (USD)', 'Unlocks', 'Notes', 'Airwallex Pay',
 ] as const;
 const debtorCols = [
   'ID', 'Job', 'Customer', 'Milestone', 'Amount', 'Currency', 'Status', 'Expected (days)',
@@ -43,6 +43,7 @@ export async function writeBook(path: string, book: FinanceBook, decisions: Deci
     book.payables.map((p) => [
       p.id, p.job ?? '', p.supplier, p.description, p.amount, p.currency, p.dueDay, p.method,
       yn(p.newPayee), yn(p.acceptsSplit), p.deferPenaltyUSD, p.unlocksReceivableId ?? '', p.note ?? '',
+      p.airwallexPay ? 'Yes' : '',
     ]),
   );
   addSheet(
@@ -104,6 +105,8 @@ export async function readBook(path: string, asOf: string): Promise<FinanceBook>
     };
     if (r['Unlocks'] !== '') p.unlocksReceivableId = str(r['Unlocks']);
     if (r['Notes'] !== '') p.note = str(r['Notes']);
+    // Optional column: older sheets don't have it.
+    if (r['Airwallex Pay'] !== undefined && str(r['Airwallex Pay']) === 'Yes') p.airwallexPay = true;
     return p;
   });
   const receivables: Receivable[] = rows(DEBTORS).map((r) => ({

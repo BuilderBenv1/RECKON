@@ -96,6 +96,9 @@ export class FakeAirwallex implements AirwallexPort, SandboxSimulator {
     return { conversionId: this.id('conv'), status: 'SETTLED' };
   }
 
+  /** Rail each transfer went by, for tests. */
+  readonly rails = new Map<string, string>();
+
   async ensureBeneficiary(payee: PayeeDetails): Promise<string> {
     this.calls.push('POST /beneficiaries/create');
     const existing = this.beneficiaries.get(payee.supplier);
@@ -107,6 +110,7 @@ export class FakeAirwallex implements AirwallexPort, SandboxSimulator {
 
   async createTransfer(args: Parameters<AirwallexPort['createTransfer']>[0]): Promise<TransferView> {
     this.calls.push('POST /transfers/create');
+    if (args.method === 'AIRWALLEX_PAY' && !args.wallet) throw new Error('validation_error: digital_wallet required');
     this.claim(args.requestId);
     const fee = args.method === 'SWIFT' ? SWIFT_FEE_EUR : 0;
     const feeInTransferCcy = args.currency === 'EUR' ? fee : 0;
@@ -118,6 +122,7 @@ export class FakeAirwallex implements AirwallexPort, SandboxSimulator {
     this.wallet[args.currency] = r2(this.wallet[args.currency] - args.amount - feeInTransferCcy);
     const t = { id: this.id('tfr'), requestId: args.requestId, status: 'PROCESSING' as const, amount: args.amount, currency: args.currency, reference: args.reference, fee };
     this.transfers.set(t.id, t);
+    this.rails.set(t.id, args.method);
     return view(t);
   }
 

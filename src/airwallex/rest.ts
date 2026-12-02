@@ -115,13 +115,24 @@ export class AirwallexRest implements AirwallexPort, SandboxSimulator {
     // https://www.airwallex.com/docs/api/payouts/transfers/create
     // Guide: send transfer_currency and transfer_amount (payment_currency returns code 001).
     // `reason` is a closed list (freight, construction, goods_purchased, technical_services, ...).
+    // Airwallex Pay: https://www.airwallex.com/docs/payouts/transfers/transfers-via-airwallex-pay
+    // The recipient goes inline as a DIGITAL_WALLET with provider AIRWALLEX, sent as LOCAL.
+    const recipient =
+      args.method === 'AIRWALLEX_PAY'
+        ? {
+            beneficiary: {
+              type: 'DIGITAL_WALLET',
+              digital_wallet: { provider: 'AIRWALLEX', id_type: 'account_number', id_value: walletOf(args).accountNumber, account_name: walletOf(args).accountName },
+            },
+          }
+        : { beneficiary_id: args.beneficiaryId };
     const t = await this.call<RawTransfer>('POST', '/transfers/create', {
       request_id: args.requestId,
-      beneficiary_id: args.beneficiaryId,
+      ...recipient,
       transfer_amount: args.amount.toFixed(2),
       transfer_currency: args.currency,
       source_currency: args.currency,
-      transfer_method: args.method,
+      transfer_method: args.method === 'AIRWALLEX_PAY' ? 'LOCAL' : args.method,
       reference: args.reference.slice(0, 35),
       reason: args.reason,
     });
@@ -234,4 +245,9 @@ export class AirwallexError extends Error {
   constructor(readonly op: string, readonly status: number, readonly body: string) {
     super(`Airwallex ${op} failed (${status}): ${body.slice(0, 300)}`);
   }
+}
+
+function walletOf(args: Parameters<AirwallexPort['createTransfer']>[0]) {
+  if (!args.wallet) throw new Error('Airwallex Pay needs the supplier\'s Airwallex account number and name');
+  return args.wallet;
 }

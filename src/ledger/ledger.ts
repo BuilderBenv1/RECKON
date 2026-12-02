@@ -27,7 +27,7 @@ export interface PaymentAttempt {
   payableId: string;
   requestId: string;
   /** What was sent, so a replacement uses identical terms. */
-  details?: { supplier: string; beneficiaryId: string; amount: number; currency: Decision['currency']; method: 'LOCAL' | 'SWIFT'; reference: string };
+  details?: { supplier: string; beneficiaryId: string; amount: number; currency: Decision['currency']; method: 'LOCAL' | 'SWIFT' | 'AIRWALLEX_PAY'; reference: string };
   transferId: string | null;
   status: TransferStatus | 'REQUESTED';
   failureType?: string;

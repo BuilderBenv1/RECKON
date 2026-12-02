@@ -3,6 +3,11 @@
 
 export type Currency = 'USD' | 'EUR' | 'GBP';
 export type TransferMethod = 'LOCAL' | 'SWIFT';
+/**
+ * How a payment actually travels. AIRWALLEX_PAY moves money straight into the supplier's own
+ * Airwallex account: no SWIFT fee, any hour. Code picks the rail (policy/money.ts), not the model.
+ */
+export type Rail = TransferMethod | 'AIRWALLEX_PAY';
 
 export type Balances = Record<Currency, number>;
 
@@ -39,6 +44,8 @@ export interface Payable {
   unlocksReceivableId?: string;
   /** Free text the finance team keeps, e.g. "instalment 3 of 6". */
   note?: string;
+  /** Supplier holds an Airwallex account and has shared its account number, so it can be paid by Airwallex Pay. */
+  airwallexPay?: boolean;
 }
 
 export type ReceivableStatus = 'invoiced' | 'blocked';
@@ -94,6 +101,8 @@ export interface Policy {
   splitShareNow: number;
   /** Notional relationship cost (USD) of asking a supplier to split. */
   splitAskCostUSD: number;
+  /** Pay suppliers on Airwallex by Airwallex Pay instead of their bank rail. Unset means yes. */
+  useAirwallexPay?: boolean;
 }
 
 export interface FinanceBook {

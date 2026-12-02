@@ -18,6 +18,8 @@ export interface PayeeDetails {
     | { kind: 'US'; account_number: string; aba: string; bank_account_category: 'Checking' | 'Savings' }
     | { kind: 'GB'; account_number: string; sort_code: string; bank_name: string }
     | { kind: 'DE'; iban: string; swift_code: string };
+  /** The supplier's own Airwallex account, if they have shared it (GET /account/wallet_info on their side). */
+  airwallex?: { account_number: string; account_name: string };
 }
 
 export const payees: Record<string, PayeeDetails> = {
