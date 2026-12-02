@@ -3,19 +3,89 @@
   "ranAt": "2026-12-02T21:35:21.734Z",
   "baseUrl": "https://api.sandbox.airwallex.com",
   "from": "Reckon's sandbox account (scoped key reckon-sandbox)",
-  "to": { "account_name": "Sandbox Business", "account_number": "1032100095511829", "note": "A second sandbox account. Airwallex refuses Airwallex Pay to the sending account (code 103, seen in an earlier run: request 4b88ec94-bfd3-46b4-bedd-c8f6099b001d, no transfer created)." },
+  "to": {
+    "account_name": "Sandbox Business",
+    "account_number": "1032100095511829",
+    "note": "A second sandbox account. Airwallex refuses Airwallex Pay to the sending account (code 103, seen in an earlier run: request 4b88ec94-bfd3-46b4-bedd-c8f6099b001d, no transfer created)."
+  },
   "requestId": "a0841615-d6d5-4f02-a12c-5918b1b2a0c2",
   "transferId": "9e8b2083-2fee-40e7-9467-8a96178aefe6",
   "steps": [
-    { "step": "Send USD 1.00 by Airwallex Pay (POST /transfers/create, DIGITAL_WALLET, provider AIRWALLEX, LOCAL)", "ok": true, "at": "2026-12-02T21:35:18.428Z", "detail": { "transfer_id": "9e8b2083-2fee-40e7-9467-8a96178aefe6", "status": "SCHEDULED" } },
-    { "step": "Send it again with the same request id: Airwallex refuses it", "ok": true, "at": "2026-12-02T21:35:19.674Z", "detail": { "status": 400, "code": "duplicate_request_id", "message": "The request ID a0841615-d6d5-4f02-a12c-5918b1b2a0c2 has been used for a transfer with the transfer ID 9e8b2083-2fee-40e7-9467-8a96178aefe6 before. Please use a different request ID if you wish to create a separate transfer." } },
-    { "step": "Look the payment up by request id (GET /transfers?request_id=)", "ok": true, "at": "2026-12-02T21:35:20.055Z", "detail": { "found": "9e8b2083-2fee-40e7-9467-8a96178aefe6", "status": "PAID" } },
-    { "step": "Sandbox simulator SENT / PAID", "ok": "not needed", "detail": { "note": "The transfer was already PAID about a second after it was created, so the simulator refused both moves (500 operation_failed). The check now skips the simulator when the transfer is already PAID." } },
-    { "step": "The transfer as Airwallex holds it (GET /transfers/{id})", "ok": true, "at": "2026-12-02T21:35:21.734Z", "detail": {
-      "id": "9e8b2083-2fee-40e7-9467-8a96178aefe6", "short_reference_id": "P261202-KBOFZ7T", "request_id": "a0841615-d6d5-4f02-a12c-5918b1b2a0c2",
-      "status": "PAID", "transfer_method": "LOCAL", "transfer_amount": 1, "transfer_currency": "USD", "source_currency": "USD",
-      "fee_amount": 0, "fee_currency": "USD", "amount_payer_pays": 1, "amount_beneficiary_receives": 1, "reference": "AWXPAY-CHECK-a0841615",
-      "beneficiary": { "type": "DIGITAL_WALLET", "digital_wallet": { "provider": "AIRWALLEX", "id_type": "account_number", "id_value": "1032100095511829", "account_name": "Sandbox Business" } },
-      "created_at": "2026-12-02T21:35:17+0000", "updated_at": "2026-12-02T21:35:19+0000" } }
-  ]
+    {
+      "step": "Send USD 1.00 by Airwallex Pay (POST /transfers/create, DIGITAL_WALLET, provider AIRWALLEX, LOCAL)",
+      "ok": true,
+      "at": "2026-12-02T21:35:18.428Z",
+      "detail": {
+        "transfer_id": "9e8b2083-2fee-40e7-9467-8a96178aefe6",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "step": "Send it again with the same request id: Airwallex refuses it",
+      "ok": true,
+      "at": "2026-12-02T21:35:19.674Z",
+      "detail": {
+        "status": 400,
+        "code": "duplicate_request_id",
+        "message": "The request ID a0841615-d6d5-4f02-a12c-5918b1b2a0c2 has been used for a transfer with the transfer ID 9e8b2083-2fee-40e7-9467-8a96178aefe6 before. Please use a different request ID if you wish to create a separate transfer."
+      }
+    },
+    {
+      "step": "Look the payment up by request id (GET /transfers?request_id=)",
+      "ok": true,
+      "at": "2026-12-02T21:35:20.055Z",
+      "detail": {
+        "found": "9e8b2083-2fee-40e7-9467-8a96178aefe6",
+        "status": "PAID"
+      }
+    },
+    {
+      "step": "Sandbox simulator SENT / PAID",
+      "ok": "not needed",
+      "detail": {
+        "note": "The transfer was already PAID about a second after it was created, so the simulator refused both moves (500 operation_failed). The check now skips the simulator when the transfer is already PAID."
+      }
+    },
+    {
+      "step": "The transfer as Airwallex holds it (GET /transfers/{id})",
+      "ok": true,
+      "at": "2026-12-02T21:35:21.734Z",
+      "detail": {
+        "id": "9e8b2083-2fee-40e7-9467-8a96178aefe6",
+        "short_reference_id": "P261202-KBOFZ7T",
+        "request_id": "a0841615-d6d5-4f02-a12c-5918b1b2a0c2",
+        "status": "PAID",
+        "transfer_method": "LOCAL",
+        "transfer_amount": 1,
+        "transfer_currency": "USD",
+        "source_currency": "USD",
+        "fee_amount": 0,
+        "fee_currency": "USD",
+        "amount_payer_pays": 1,
+        "amount_beneficiary_receives": 1,
+        "reference": "AWXPAY-CHECK-a0841615",
+        "beneficiary": {
+          "type": "DIGITAL_WALLET",
+          "digital_wallet": {
+            "provider": "AIRWALLEX",
+            "id_type": "account_number",
+            "id_value": "1032100095511829",
+            "account_name": "Sandbox Business"
+          }
+        },
+        "created_at": "2026-12-02T21:35:17+0000",
+        "updated_at": "2026-12-02T21:35:19+0000"
+      }
+    }
+  ],
+  "received": {
+    "source": "Airwallex email to the receiving sandbox account, 2 Dec 2026",
+    "transfer_amount": "1.00 USD",
+    "settlement_date": "2026-12-02",
+    "deposit_id": "683a9f94-6ff3-47e6-a3fc-199eaf43c545",
+    "reference": "AWXPAY-CHECK-a0841615",
+    "transfer_method": "Airwallex Pay",
+    "from": "Sandbox Business (Reckon's sandbox account)",
+    "to": "Sandbox Business (second sandbox account)"
+  }
 }

@@ -86,6 +86,7 @@ Payments by Airwallex Pay go through the same duplicate lock as every other paym
 | Send it again with the same request id | Refused: `duplicate_request_id`, pointing at the same transfer |
 | Look it up by request id | Found the same transfer, PAID |
 | The transfer as Airwallex holds it | PAID about two seconds after it was created, fee USD 0, USD 1.00 received, recipient type `DIGITAL_WALLET`, provider `AIRWALLEX` |
+| The receiving account | Deposit `683a9f94-6ff3-47e6-a3fc-199eaf43c545`: USD 1.00, method Airwallex Pay, reference `AWXPAY-CHECK-a0841615`, settled the same day |
 
 An earlier attempt paid the sending account itself, which Airwallex refuses (code 103), so no transfer was made.
 
