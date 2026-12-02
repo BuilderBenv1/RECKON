@@ -172,6 +172,16 @@ export class AirwallexRest implements AirwallexPort, SandboxSimulator {
     return { id: l.id, url: l.url, status: l.status, amount: Number(l.amount), currency: l.currency };
   }
 
+  /** This account's own Airwallex Pay details: https://www.airwallex.com/docs/payouts/transfers/transfers-via-airwallex-pay */
+  async walletInfo(): Promise<{ account_name: string; account_number: string }> {
+    return this.call('GET', '/account/wallet_info');
+  }
+
+  /** A transfer exactly as Airwallex returns it, for evidence. */
+  async transferRaw(id: string): Promise<Record<string, unknown>> {
+    return this.call('GET', `/transfers/${id}`);
+  }
+
   // ---- sandbox simulation ----
 
   async deposit(amount: number, currency: Currency, payerName: string): Promise<void> {
